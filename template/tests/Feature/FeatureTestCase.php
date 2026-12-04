@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\Tests\Feature;
+namespace [[ .Namespace ]]\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
@@ -13,7 +13,7 @@ use Orchestra\Testbench\TestCase as OrchestraTestbench;
 [[- if .AddSnapshotLib ]]
 use Spatie\Snapshots\MatchesSnapshots;
 [[- end ]]
-use [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\[[ toPascalCase .PackageName ]]ServiceProvider;
+use [[ .Namespace ]]\[[ .ClassName ]]ServiceProvider;
 
 abstract class FeatureTestCase extends OrchestraTestbench
 {
@@ -31,7 +31,7 @@ abstract class FeatureTestCase extends OrchestraTestbench
     protected function getPackageProviders($app): array
     {
         return [
-            [[ toPascalCase .PackageName ]]ServiceProvider::class,
+            [[ .ClassName ]]ServiceProvider::class,
         ];
     }
 

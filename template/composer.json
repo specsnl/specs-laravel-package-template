@@ -1,11 +1,11 @@
 {
-    "name": "[[ toLower .Vendor ]]/[[ toKebabCase .PackageName ]]",
+    "name": "[[ .ComposerName ]]",
     "type": "library",
-    "description": "A [[ .PackageName ]] package.",
+    "description": "[[ .PackageDescription ]]",
     "keywords": [
         "package",
         "laravel",
-        "[[ .PackageName ]]"
+        "[[ .ShortName ]]"
     ],
     "license": "[[ .ComposerLicense ]]",
     "require": {
@@ -37,12 +37,12 @@
     },
     "autoload": {
         "psr-4": {
-            "[[ toPascalCase .Vendor ]]\\[[ toPascalCase .PackageName ]]\\": "src"
+            "[[ .VendorNamespace ]]\\[[ .ClassName ]]\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "[[ toPascalCase .Vendor ]]\\[[ toPascalCase .PackageName ]]\\Tests\\": "tests"
+            "[[ .VendorNamespace ]]\\[[ .ClassName ]]\\Tests\\": "tests"
         }
     },
     "scripts": {
@@ -77,7 +77,7 @@
         },
         "laravel": {
             "providers": [
-                "[[ toPascalCase .Vendor ]]\\[[ toPascalCase .PackageName ]]\\[[ toPascalCase .PackageName ]]ServiceProvider"
+                "[[ .VendorNamespace ]]\\[[ .ClassName ]]\\[[ .ClassName ]]ServiceProvider"
             ]
         }
     },

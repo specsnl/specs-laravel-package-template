@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\Tests\Unit;
+namespace [[ .Namespace ]]\Tests\Unit;
 
-class [[ toPascalCase .PackageName ]]Test extends UnitTestCase
+class [[ .ClassName ]]Test extends UnitTestCase
 {
     public function testUnitExample(): void
     {

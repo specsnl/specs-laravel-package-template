@@ -1,13 +1,13 @@
-# [[ toLower .Vendor ]]/[[ toKebabCase .PackageName ]]
+# [[ .ComposerName ]]
 
-A [[ .PackageName ]] package.
+[[ .PackageDescription ]]
 
 ## Installation
 
 You can install the package via composer:
 
 ```bash
-composer require [[ toLower .Vendor ]]/[[ toKebabCase .PackageName ]]
+composer require [[ .ComposerName ]]
 ```
 
 ### Publish the config file
@@ -15,7 +15,7 @@ composer require [[ toLower .Vendor ]]/[[ toKebabCase .PackageName ]]
 Run the following command to publish the config file:
 
 ```bash
-php artisan vendor:publish --tag="[[ toKebabCase .PackageName ]]-config"
+php artisan vendor:publish --tag="[[ .ShortName ]]-config"
 ```
 
 [[- if eq .ComposerLicense "MIT" ]]

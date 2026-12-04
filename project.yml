@@ -2,9 +2,11 @@ __delimiters:
   left: "[["
   right: "]]"
 
-PackageName: laravel-package-name
 Vendor: specsnl
-Author: Specsnl Team
+# The Composer package name without the vendor, e.g. laravel-acme. A laravel- prefix is left out of the class names.
+PackageName: laravel-acme
+PackageDescription: The [[ .PackageName ]] package for Laravel.
+Author: Specs
 AddAssertLib: false
 AddSnapshotLib: false
 PhpVersion:
@@ -14,3 +16,19 @@ PhpVersion:
 ComposerLicense:
   - MIT
   - proprietary
+
+computed:
+  ComposerName: >-
+    [[ .Vendor | toLower ]]/[[ .PackageName | toKebabCase ]]
+  # The package name without the laravel- prefix: acme
+  ShortName: >-
+    [[ .PackageName | toKebabCase | trimPrefix "laravel-" ]]
+  ClassName: >-
+    [[ .ShortName | toPascalCase ]]
+  VendorNamespace: >-
+    [[ .Vendor | toPascalCase ]]
+  Namespace: >-
+    [[ .VendorNamespace ]]\[[ .ClassName ]]
+  # The config file name and key: config/acme.php and config('acme')
+  ConfigName: >-
+    [[ .ShortName | toSnakeCase ]]

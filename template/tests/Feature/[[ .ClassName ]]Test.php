@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\Tests\Feature;
+namespace [[ .Namespace ]]\Tests\Feature;
 
-class [[ toPascalCase .PackageName ]]Test extends FeatureTestCase
+class [[ .ClassName ]]Test extends FeatureTestCase
 {
     public function testFeatureExample(): void
     {

@@ -1,5 +1,5 @@
 {
-    "name": "[[ toKebabCase .PackageName ]]",
+    "name": "[[ .PackageName | toKebabCase ]]",
     "remoteUser": "code",
     "dockerComposeFile": ["../compose.yml"],
     "service": "php",

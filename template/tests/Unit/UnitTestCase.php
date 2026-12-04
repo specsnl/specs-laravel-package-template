@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\Tests\Unit;
+namespace [[ .Namespace ]]\Tests\Unit;
 
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase as PHPUnitTestCase;
