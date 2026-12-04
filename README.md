@@ -20,6 +20,28 @@ Or use it directly without downloading:
 specs use specsnl/specs-laravel-package-template <dir-name>
 ```
 
+## Variables
+
+| Variable             | Default                                  | Used for                                                      |
+|----------------------|------------------------------------------|---------------------------------------------------------------|
+| `Vendor`             | `specsnl`                                | The Composer vendor and the root namespace                    |
+| `PackageName`        | `laravel-acme`                           | The Composer package name; without `laravel-` the class names |
+| `PackageDescription` | `The <PackageName> package for Laravel.` | The `composer.json` description and the README                |
+| `Author`             | `Specs`                                  | The `composer.json` author and the MIT license                |
+| `AddAssertLib`       | `false`                                  | Adds `webmozart/assert` and its PHPStan extension             |
+| `AddSnapshotLib`     | `false`                                  | Adds `spatie/phpunit-snapshot-assertions`                     |
+| `PhpVersion`         | `8.5` (or `8.4`, `8.3`)                  | The minimum PHP version and the `specsnl/php` builder image   |
+| `ComposerLicense`    | `MIT` (or `proprietary`)                 | The license; only MIT packages get a `LICENSE` file           |
+| `RepoName`           | `<Vendor>/<PackageName>`                 | The `source` of the rulesets in `.github/rulesets/`           |
+| `IssueTracker`       | `github` (or `linear`)                   | The PR title scope: `#123` or `<IssuePrefix>-123`             |
+| `IssuePrefix`        | `ACME`                                   | The Linear team key, when `IssueTracker` is `linear`          |
+
+With the default `laravel-acme` the package is `specsnl/laravel-acme` with the namespace `Specsnl\Acme`, the service
+provider `AcmeServiceProvider` and the config file `config/acme.php`.
+
+The image versions are pinned once, under `computed` in `project.yml`. Dependabot keeps them up to date in the
+generated project.
+
 ## Overview task commands
 
 An overview of all Task commands:
