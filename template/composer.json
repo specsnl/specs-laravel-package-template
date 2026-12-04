@@ -1,39 +1,46 @@
 {
+    "$schema": "https://getcomposer.org/schema.json",
     "name": "[[ .ComposerName ]]",
     "type": "library",
     "description": "[[ .PackageDescription ]]",
     "keywords": [
-        "package",
         "laravel",
+        "package",
         "[[ .ShortName ]]"
     ],
     "license": "[[ .ComposerLicense ]]",
+    "authors": [
+        {
+            "name": "[[ .Author ]]"
+        }
+    ],
     "require": {
         "php": "^[[ .PhpVersion ]]",
-        "illuminate/support": "^12.0"
+        "illuminate/support": "^13.0"
         [[- if .AddAssertLib ]],
         "webmozart/assert": "^2.0"
         [[- end ]]
     },
     "require-dev": {
-        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-        "specsnl/code-style": "^5.0.1",
-        "larastan/larastan": "^3.1",
-        "laravel/tinker": "^2.9",
+        "driftingly/rector-laravel": "^2.7",
+        "larastan/larastan": "^3.15",
+        "laravel/tinker": "^3.0",
         "mockery/mockery": "^1.6",
-        "orchestra/testbench": "^10.0",
-        "overtrue/phplint": "^9.3",
+        "orchestra/testbench": "^11.0",
         "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-mockery": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         [[- if .AddAssertLib ]]
         "phpstan/phpstan-webmozart-assert": "^2.0",
         [[- end ]]
-        "phpunit/phpunit": "^13.0",
+        "phpunit/phpunit": "[[ if eq .PhpVersion "8.3" ]]^12.0[[ else ]]^13.0[[ end ]]",
+        "rector/rector": "^2.9",
         "shipmonk/phpstan-rules": "^4.0"
         [[- if .AddSnapshotLib ]],
-        "spatie/phpunit-snapshot-assertions": "^5.1"
-        [[- end ]]
+        "spatie/phpunit-snapshot-assertions": "^5.4"
+        [[- end ]],
+        "specsnl/code-style": "^5.0.1"
     },
     "autoload": {
         "psr-4": {
@@ -46,35 +53,34 @@
         }
     },
     "scripts": {
-        "post-autoload-dump": "[ $COMPOSER_DEV_MODE -eq 0 ] || testbench optimize:clear",
+        "post-autoload-dump": "[ \"$COMPOSER_DEV_MODE\" = \"1\" ] && $PHP_BINARY vendor/bin/testbench package:discover --ansi || true",
         "checkall": [
             "composer validate --strict",
-            "@lint",
             "@checkstyle",
             "@checktype",
-            "@test"
+            "@test",
+            "@rector-dry",
+            "composer audit"
         ],
-        "lint": "XDEBUG_MODE=off phplint --exclude=vendor .",
         "test": [
             "Composer\\Config::disableProcessTimeout",
             "XDEBUG_MODE=off [[- if .AddSnapshotLib ]] CREATE_SNAPSHOTS=false [[- end ]] phpunit"
         ],
         "test-report": [
             "Composer\\Config::disableProcessTimeout",
-            "XDEBUG_MODE=off [[- if .AddSnapshotLib ]] CREATE_SNAPSHOTS=false [[- end ]] php -dpcov.enabled=1 -dpcov.directory=. vendor/bin/phpunit --coverage-text --show-uncovered-for-coverage-text --coverage-html coverage/html"
+            "XDEBUG_MODE=off [[- if .AddSnapshotLib ]] CREATE_SNAPSHOTS=false [[- end ]] php -dpcov.enabled=1 -dpcov.directory=. vendor/bin/phpunit --coverage-text --show-uncovered-for-coverage-text --coverage-html coverage/html --coverage-clover coverage/clover-test-report.xml"
         ],
         "checkstyle": "XDEBUG_MODE=off phpcs -n",
         "fixstyle": "XDEBUG_MODE=off phpcbf -n",
         "checktype": "XDEBUG_MODE=off phpstan analyse --memory-limit=-1 -v",
-        "update-type-baseline": "XDEBUG_MODE=off phpstan --generate-baseline"
-        [[- if .AddSnapshotLib ]],
-        "update-test-snapshots": "XDEBUG_MODE=off UPDATE_SNAPSHOTS=true phpunit"
+        "update-type-baseline": "XDEBUG_MODE=off phpstan --generate-baseline",
+        [[- if .AddSnapshotLib ]]
+        "update-test-snapshots": "XDEBUG_MODE=off UPDATE_SNAPSHOTS=true phpunit",
         [[- end ]]
+        "rector": "XDEBUG_MODE=off rector",
+        "rector-dry": "XDEBUG_MODE=off rector --dry-run"
     },
     "extra": {
-        "branch-alias": {
-            "dev-master": "1.0-dev"
-        },
         "laravel": {
             "providers": [
                 "[[ .VendorNamespace ]]\\[[ .ClassName ]]\\[[ .ClassName ]]ServiceProvider"
@@ -86,21 +92,33 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "phpstan/extension-installer": true
+        },
+        "policy": {
+            "advisories": {
+                "audit": "report"
+            },
+            "abandoned": {
+                "audit": "report"
+            },
+            "malware": {
+                "audit": "fail"
+            }
         }
     },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts-descriptions": {
         "checkall": "Run all checks including tests",
-        "lint": "Lint PHP files",
         "test": "Run PHPUnit tests",
         "test-report": "Run PHPUnit tests with coverage report",
         "checkstyle": "Check code style using php_codesniffer",
         "fixstyle": "Fix code style using php_codesniffer",
         "checktype": "Check code type using PHPStan",
-        "update-type-baseline": "Update PHPStan baseline"
-        [[- if .AddSnapshotLib ]],
-        "update-test-snapshots": "Update PHPUnit snapshots"
+        "update-type-baseline": "Update PHPStan baseline",
+        [[- if .AddSnapshotLib ]]
+        "update-test-snapshots": "Update PHPUnit snapshots",
         [[- end ]]
+        "rector": "Run Rector",
+        "rector-dry": "Run Rector in dry-run mode"
     }
 }

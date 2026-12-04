@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace [[ .Namespace ]]\Tests\Feature;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\DateFactory;
@@ -60,11 +61,9 @@ abstract class FeatureTestCase extends OrchestraTestbench
      *
      * @param Application $app
      */
-    protected function getEnvironmentSetUp($app): void
+    protected function defineEnvironment($app): void
     {
-        // Define your environment setup.
-
-        $app['config']['app.timezone'] = $this->getApplicationTimezone($app);
+        $app->make(Repository::class)->set('app.timezone', $this->getApplicationTimezone($app));
 
         DateFactory::use(CarbonImmutable::class);
     }
@@ -76,8 +75,9 @@ abstract class FeatureTestCase extends OrchestraTestbench
         if ($this->shouldCreateSnapshots()) {
             return;
         }
+
         static::fail(
-            "Snapshot \"$snapshotFileName\" does not exist.\n" .
+            "Snapshot \"{$snapshotFileName}\" does not exist.\n" .
             "You can automatically create it by running \"composer update-test-snapshots\".\n" .
             'Make sure to inspect the created snapshot afterwards to ensure its correctness!',
         );

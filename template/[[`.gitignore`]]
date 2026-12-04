@@ -1,7 +1,6 @@
 .DS_Store
 /.idea
 /.phpcs.cache
-/.phplint.cache
 /.phpstan.cache
 /.phpunit.cache
 /.phpunit.result.cache
