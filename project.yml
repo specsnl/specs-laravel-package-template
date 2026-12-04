@@ -32,3 +32,21 @@ computed:
   # The config file name and key: config/acme.php and config('acme')
   ConfigName: >-
     [[ .ShortName | toSnakeCase ]]
+
+  # PHP images, latest versions: https://github.com/specsnl/php85/releases/latest (likewise php84 and php83)
+  PhpImage: >-
+    ghcr.io/specsnl/php[[ .PhpVersion | replace "." "" ]]/builder:[[ get .PhpVersion (dict
+      "8.5" "0.7.0"
+      "8.4" "1.7.0"
+      "8.3" "1.10.0"
+    ) ]]
+
+  # Latest version: https://hub.docker.com/r/davidanson/markdownlint-cli2/tags
+  MarkdownlintImage: "davidanson/markdownlint-cli2:v0.24.2"
+  # Latest version: https://www.npmjs.com/package/markdown-table-formatter
+  MarkdownTableFormatterVersion: "2.1.0"
+
+hooks:
+  post-use:
+    - git init --initial-branch=main
+    - git add .
