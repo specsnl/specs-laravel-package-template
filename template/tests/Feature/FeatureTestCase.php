@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace {{ toPascalCase Vendor }}\{{ toPascalCase PackageName }}\Tests\Feature;
+namespace [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
@@ -10,17 +10,17 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\DateFactory;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Orchestra\Testbench\TestCase as OrchestraTestbench;
-{{- if AddSnapshotLib }}
+[[- if .AddSnapshotLib ]]
 use Spatie\Snapshots\MatchesSnapshots;
-{{- end }}
-use {{ toPascalCase Vendor }}\{{ toPascalCase PackageName }}\{{ toPascalCase PackageName }}ServiceProvider;
+[[- end ]]
+use [[ toPascalCase .Vendor ]]\[[ toPascalCase .PackageName ]]\[[ toPascalCase .PackageName ]]ServiceProvider;
 
 abstract class FeatureTestCase extends OrchestraTestbench
 {
     use MockeryPHPUnitIntegration;
-    {{- if AddSnapshotLib }}
+    [[- if .AddSnapshotLib ]]
     use MatchesSnapshots;
-    {{- end }}
+    [[- end ]]
 
     /**
      * Get package providers.
@@ -31,7 +31,7 @@ abstract class FeatureTestCase extends OrchestraTestbench
     protected function getPackageProviders($app): array
     {
         return [
-            {{ toPascalCase PackageName }}ServiceProvider::class,
+            [[ toPascalCase .PackageName ]]ServiceProvider::class,
         ];
     }
 
@@ -69,7 +69,7 @@ abstract class FeatureTestCase extends OrchestraTestbench
         DateFactory::use(CarbonImmutable::class);
     }
 
-    {{- if AddSnapshotLib }}
+    [[- if .AddSnapshotLib ]]
 
     protected function assertSnapshotShouldBeCreated(string $snapshotFileName): void
     {
@@ -82,5 +82,5 @@ abstract class FeatureTestCase extends OrchestraTestbench
             'Make sure to inspect the created snapshot afterwards to ensure its correctness!',
         );
     }
-    {{- end }}
+    [[- end ]]
 }

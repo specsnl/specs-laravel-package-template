@@ -7,7 +7,7 @@ on:
   pull_request:
 
 concurrency:
-  group: {{`${{ github.workflow }}-${{ github.ref }}`}}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -31,15 +31,15 @@ jobs:
         uses: actions/cache@v5
         with:
           path: |
-            {{`${{ steps.composer-cache-dir.outputs.dir }}`}}
+            ${{ steps.composer-cache-dir.outputs.dir }}
             vendor
-          key: {{`composer-${{ hashFiles('**/composer.json') }}`}}
-          restore-keys: {{`composer-`}}
+          key: composer-${{ hashFiles('**/composer.json') }}
+          restore-keys: composer-
 
       - name: Setup PHP
         uses: shivammathur/setup-php@2
         with:
-          php-version: "{{ PhpVersion }}"
+          php-version: "[[ .PhpVersion ]]"
 
       - name: Install dependencies
         if: steps.composer-cache.outputs.cache-hit != 'true'
@@ -82,10 +82,10 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .phpcs.cache
-          key: {{`phpcs-${{ github.ref_name }}`}}
+          key: phpcs-${{ github.ref_name }}
           restore-keys: |
-            {{`phpcs-${{ github.ref_name }}`}}
-            {{`phpcs-`}}
+            phpcs-${{ github.ref_name }}
+            phpcs-
 
       - name: Run composer checkstyle
         run: composer checkstyle
@@ -106,9 +106,9 @@ jobs:
         uses: actions/cache@5
         with:
           path: .phpstan.cache
-          key: {{`phpstan-${{ github.ref_name }}`}}
+          key: phpstan-${{ github.ref_name }}
           restore-keys: |
-            {{`phpstan-${{ github.ref_name }}`}}
+            phpstan-${{ github.ref_name }}
             phpstan-
 
       - name: Run composer checktype

@@ -24,21 +24,21 @@ tasks:
         sh: echo ${FIXGID:-$(id -g)}
     cmds:
       - >-
-        {{`FIXUID={{.FIXUID}} FIXGID={{.FIXGID}}`}}
+        FIXUID={{.FIXUID}} FIXGID={{.FIXGID}}
         docker compose
-        {{`{{.DOCKER_COMPOSE_ARGS}} {{.CLI_ARGS}}`}}
+        {{.DOCKER_COMPOSE_ARGS}} {{.CLI_ARGS}}
 
   dc:run:
     interactive: true
     cmds:
       - task: dc
-        vars: { DOCKER_COMPOSE_ARGS: "run --rm --user $(id -u):$(id -g)", CLI_ARGS: {{`"{{.CLI_ARGS}}"`}} }
+        vars: { DOCKER_COMPOSE_ARGS: "run --rm --user $(id -u):$(id -g)", CLI_ARGS: "{{.CLI_ARGS}}" }
 
   dc:run:composer:
     interactive: true
     cmds:
       - task: dc:run
-        vars: { CLI_ARGS: {{`"--env=COMPOSER_DISABLE_XDEBUG_WARN=1 php composer {{.CLI_ARGS}}"`}} }
+        vars: { CLI_ARGS: "--env=COMPOSER_DISABLE_XDEBUG_WARN=1 php composer {{.CLI_ARGS}}" }
 
   build:
     desc: Build all docker images
@@ -173,9 +173,9 @@ tasks:
         --interactive
         --tty
         --rm
-        {{`--volume {{.LOCAL_PWD}}:/workdir`}}
-        {{`davidanson/markdownlint-cli2:{{.MARKDOWNLINT_VERSION}}`}}
-        {{`{{.CLI_ARGS}}`}}
+        --volume {{.LOCAL_PWD}}:/workdir
+        davidanson/markdownlint-cli2:{{.MARKDOWNLINT_VERSION}}
+        {{.CLI_ARGS}}
 
   md:fixstyle:
     desc: Fix style of Markdown files

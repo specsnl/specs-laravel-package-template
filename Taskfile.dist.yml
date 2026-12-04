@@ -1,61 +1,76 @@
 # https://taskfile.dev
-version: "3"
+version: '3.50'
 
 silent: true
 
 vars:
-  BOILR_TEMPLATE_NAME: laravel-package
-  BOILR_TEMPLATE_TEST_NAME: "{{.BOILR_TEMPLATE_NAME}}-test"
+  SPECS_TEMPLATE_NAME: specs-laravel-package-template
+  SPECS_TEMPLATE_TEST_NAME: '{{ .SPECS_TEMPLATE_NAME }}-test'
 
 tasks:
 
   update:
-    desc: Update the boilr template
-    deps: [remove-ds-store]
+    desc: Update the specs template
+    deps: [ cleanup:ignored ]
     cmds:
-      - boilr template save . "{{.BOILR_TEMPLATE_NAME}}" -f
+      - specs template save . "{{ .SPECS_TEMPLATE_NAME }}" --force
 
-  remove-ds-store:
-    desc: Remove all .DS_Store files
+  validate:
+    desc: Validate the specs template
+    cmds:
+      - specs template validate . --strict
+
+  cleanup:ignored:
+    desc: Remove all git ignored files
     internal: true
     cmds:
-      - find . -name .DS_Store -type f -delete
+      - git clean -Xdf
+
+  cleanup:
+    desc: Cleanup of almost all git gitignored files and untracked files
+    prompt: This could potentially delete untracked files!! Do you want to continue?
+    cmds:
+      - git clean -xd --force
+
+  cleanup:dry-run:
+    desc: Display all files that are either ignored or untracked
+    cmds:
+      - git clean -xdn
 
   test:
-    desc: Test the boilr template
-    deps: [remove-ds-store, test:cleanup]
+    desc: Test the specs template
+    deps: [ cleanup:ignored, test:cleanup ]
     cmds:
-      - boilr template save . "{{.BOILR_TEMPLATE_TEST_NAME}}" -f
-      - boilr template use "{{.BOILR_TEMPLATE_TEST_NAME}}" "../{{.BOILR_TEMPLATE_TEST_NAME}}" -f
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" init
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" add .
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" commit -m "Initial commit"
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" remote add origin git@github.com:specsnl/laravel-package-test.git
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" fetch
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" branch --set-upstream-to=origin/main main
-      - code "../{{.BOILR_TEMPLATE_TEST_NAME}}"
+      - specs template save . "{{ .SPECS_TEMPLATE_TEST_NAME }}" --force
+      - specs template use "{{ .SPECS_TEMPLATE_TEST_NAME }}" "../{{ .SPECS_TEMPLATE_TEST_NAME }}" --use-defaults {{ .CLI_ARGS }}
+      - task: test:git
 
   test:interactive:
-    desc: Test the boilr template interactivly
-    deps: [remove-ds-store, test:cleanup]
+    desc: Test the specs template interactively
+    deps: [ cleanup:ignored, test:cleanup ]
     interactive: true
     cmds:
-      - boilr template save . "{{.BOILR_TEMPLATE_TEST_NAME}}" -f
-      - boilr template use "{{.BOILR_TEMPLATE_TEST_NAME}}" "../{{.BOILR_TEMPLATE_TEST_NAME}}"
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" init
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" add .
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" commit -m "Initial commit"
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" remote add origin git@github.com:specsnl/laravel-package-test.git
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" fetch
-      - git -C "../{{.BOILR_TEMPLATE_TEST_NAME}}" branch --set-upstream-to=origin/main main
-      - code "../{{.BOILR_TEMPLATE_TEST_NAME}}"
+      - specs template save . "{{ .SPECS_TEMPLATE_TEST_NAME }}" --force
+      - specs template use "{{ .SPECS_TEMPLATE_TEST_NAME }}" "../{{ .SPECS_TEMPLATE_TEST_NAME }}"
+      - task: test:git
+
+  test:git:
+    desc: Commit the generated test project and connect it to the test repository
+    internal: true
+    dir: '../{{ .SPECS_TEMPLATE_TEST_NAME }}'
+    cmds:
+      - git commit -m "Initial commit"
+      - git remote add origin git@github.com:specsnl/{{ .SPECS_TEMPLATE_TEST_NAME }}.git
+      - git fetch
+      - git branch --set-upstream-to=origin/main main
+      - code .
 
   test:cleanup:
-    desc: Cleanup boilr template test files
+    desc: Cleanup specs template test files
     dir: ..
     status:
-       - test ! -d "{{.BOILR_TEMPLATE_TEST_NAME}}"
+      - test ! -d "{{ .SPECS_TEMPLATE_TEST_NAME }}"
     cmds:
-      - cd "{{.BOILR_TEMPLATE_TEST_NAME}}" && task down
-      - rm -rf "{{.BOILR_TEMPLATE_TEST_NAME}}"
-      - boilr template delete "{{.BOILR_TEMPLATE_TEST_NAME}}"
+      - cd "{{ .SPECS_TEMPLATE_TEST_NAME }}" && task down
+      - rm -rf "{{ .SPECS_TEMPLATE_TEST_NAME }}"
+      - specs template delete "{{ .SPECS_TEMPLATE_TEST_NAME }}"

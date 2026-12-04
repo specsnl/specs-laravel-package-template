@@ -19,15 +19,15 @@ runs:
       uses: actions/cache/restore@v5
       with:
         path: |
-          {{`${{ steps.composer-cache-dir.outputs.dir }}`}}
+          ${{ steps.composer-cache-dir.outputs.dir }}
           vendor
-        key: {{`${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}`}}
+        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
 
     - name: Setup PHP
       uses: shivammathur/setup-php@2
       with:
-        php-version: "{{ PhpVersion }}"
-        coverage: {{`${{ inputs.coverage }}`}}
+        php-version: "[[ .PhpVersion ]]"
+        coverage: ${{ inputs.coverage }}
 
     - name: Install dependencies
       shell: bash
