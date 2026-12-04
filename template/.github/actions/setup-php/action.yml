@@ -1,10 +1,17 @@
 name: Setup PHP
+description: Compose action that sets up PHP and Composer
 
 inputs:
+  php-version:
+    description: The PHP version
+    default: "[[ .PhpVersion ]]"
   coverage:
     description: Set PHP coverage driver
-    type: string
-    default: "none"
+    default: none
+  extensions:
+    description: Set PHP extensions
+  github-token:
+    description: Add a Github Token which will be used for Composer auth
 
 runs:
   using: composite
@@ -14,21 +21,34 @@ runs:
       shell: bash
       run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
+    # A package has no composer.lock, so the cache follows composer.json
     - name: Restore Composer cache
       id: composer-cache
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@v6
       with:
         path: |
           ${{ steps.composer-cache-dir.outputs.dir }}
           vendor
-        key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
+        key: ${{ runner.os }}-php-${{ inputs.php-version }}-composer-${{ hashFiles('composer.json') }}
+        restore-keys: ${{ runner.os }}-php-${{ inputs.php-version }}-composer-
 
     - name: Setup PHP
-      uses: shivammathur/setup-php@2
+      uses: shivammathur/setup-php@v2
       with:
-        php-version: "[[ .PhpVersion ]]"
+        php-version: ${{ inputs.php-version }}
         coverage: ${{ inputs.coverage }}
+        extensions: ${{ inputs.extensions }}
+        github-token: ${{ inputs.github-token }}
 
     - name: Install dependencies
       shell: bash
-      run: composer install
+      run: composer install --no-interaction --no-progress --prefer-dist
+
+    - name: Save Composer cache
+      if: ${{ steps.composer-cache.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ${{ steps.composer-cache-dir.outputs.dir }}
+          vendor
+        key: ${{ runner.os }}-php-${{ inputs.php-version }}-composer-${{ hashFiles('composer.json') }}

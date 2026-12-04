@@ -16,6 +16,11 @@ PhpVersion:
 ComposerLicense:
   - MIT
   - proprietary
+RepoName: "[[ .Vendor ]]/[[ .PackageName ]]"
+IssueTracker:
+  - github
+  - linear
+IssuePrefix: ACME
 
 computed:
   ComposerName: >-
