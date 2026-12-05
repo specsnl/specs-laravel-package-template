@@ -4,6 +4,7 @@
 config:
   line-length:
     line_length: 120
+    tables: false
   no-inline-html:
     allowed_elements:
       - dl

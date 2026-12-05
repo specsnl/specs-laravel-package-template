@@ -1,0 +1,29 @@
+# https://taskfile.dev
+version: '3.50'
+
+tasks:
+
+  checkstyle:
+    desc: Check style of Markdown files
+    cmds:
+      - task: :dc:run:markdown-linter
+        vars:
+          SUB_CMD: '{{ .SUB_CMD }}'
+
+  fixstyle:
+    desc: Fix style of Markdown files
+    cmds:
+      - task: fix-tables
+      - task: checkstyle
+        vars:
+          SUB_CMD: --fix
+
+  fix-tables:
+    desc: Fix table spacing in markdown files
+    vars:
+      MD_FILES:
+        sh: git ls-files --cached --others --exclude-standard '*.md' | tr '\n' ' '
+    cmds:
+      - task: :dc:run:php
+        vars:
+          SUB_CMD: 'pnpm dlx markdown-table-formatter@[[ .MarkdownTableFormatterVersion ]] {{ .MD_FILES }}'

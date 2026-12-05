@@ -1,0 +1,36 @@
+# https://taskfile.dev
+version: '3.50'
+
+tasks:
+
+  install:
+    desc: Install composer dependencies
+    cmds:
+      - task: cmd:install
+
+  update:
+    desc: Update composer dependencies (including all dependencies)
+    cmds:
+      - task: cmd:update
+        vars:
+          SUB_CMD: '--with-all-dependencies'
+
+  cmd:*:
+    desc: Run a composer command inside the php service
+    vars:
+      COMPOSER_CMD: '{{ index .MATCH 0 }}'
+    cmds:
+      - task: :dc:run:php
+        vars:
+          SUB_CMD: 'composer {{ .COMPOSER_CMD }} {{ .SUB_CMD }}'
+          CLI_ARGS: '{{ .CLI_ARGS }}'
+
+  script:*:
+    desc: Run a composer script, e.g. task composer:script:test
+    vars:
+      SCRIPT: '{{ index .MATCH 0 }}'
+    cmds:
+      - task: cmd:run
+        vars:
+          SUB_CMD: '{{ .SCRIPT }}'
+          CLI_ARGS: '-- {{ .CLI_ARGS }}'

@@ -1,5 +1,5 @@
 env: []
 providers:
   - Laravel\Tinker\TinkerServiceProvider
-  - {{ toPascalCase Vendor }}\{{ toPascalCase PackageName }}\{{ toPascalCase PackageName }}ServiceProvider
+  - [[ .Namespace ]]\[[ .ClassName ]]ServiceProvider
 dont-discover: []

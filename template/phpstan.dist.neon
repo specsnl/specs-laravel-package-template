@@ -6,14 +6,20 @@ parameters:
 	tmpDir: ./.phpstan.cache
 	noEnvCallsOutsideOfConfig: true
 	checkModelProperties: true
+	reportUnmatchedIgnoredErrors: true
 	paths:
-		- src
 		- config
+		- src
 		- tests
 	stubFiles:
 		- stubs/BackedEnum.php.stub
+	exceptions:
+		uncheckedExceptionClasses:
+			- PHPUnit\Framework\AssertionFailedError
 	ignoreErrors:
-		# -
-		# 	identifier: larastan.noEnvCallsOutsideOfConfig
-		# 	path: config
-		# - '#^Enum .*? has @implements tag, but does not implement any interface.$#'
+		-
+			identifier: staticMethod.dynamicCall
+			reportUnmatched: false
+			messages:
+				- '#Dynamic call to static method PHPUnit\\Framework\\Assert::#'
+				- '#Dynamic call to static method Illuminate\\Testing\\TestResponse#'

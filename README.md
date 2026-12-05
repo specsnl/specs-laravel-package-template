@@ -1,11 +1,46 @@
-# specsnl/boilr-laravel-package
+# specs-laravel-package-template
 
-A [Boilr](https://github.com/Ilyes512/boilr) template for PHP Laravel packages.
+A [Specs](https://github.com/specsnl/specs-cli) template for PHP Laravel packages.
 
 ## Install/Usage instructions
 
 **Requirements:**
-- [Boilr](https://github.com/Ilyes512/boilr#installation)
+
+- [Specs CLI](https://github.com/specsnl/specs-cli)
+
+Download the template and store it locally:
+
+```bash
+specs template download specsnl/specs-laravel-package-template laravel-package
+```
+
+Or use it directly without downloading:
+
+```bash
+specs use specsnl/specs-laravel-package-template <dir-name>
+```
+
+## Variables
+
+| Variable             | Default                                  | Used for                                                      |
+|----------------------|------------------------------------------|---------------------------------------------------------------|
+| `Vendor`             | `specsnl`                                | The Composer vendor and the root namespace                    |
+| `PackageName`        | `laravel-acme`                           | The Composer package name; without `laravel-` the class names |
+| `PackageDescription` | `The <PackageName> package for Laravel.` | The `composer.json` description and the README                |
+| `Author`             | `Specs`                                  | The `composer.json` author and the MIT license                |
+| `AddAssertLib`       | `false`                                  | Adds `webmozart/assert` and its PHPStan extension             |
+| `AddSnapshotLib`     | `false`                                  | Adds `spatie/phpunit-snapshot-assertions`                     |
+| `PhpVersion`         | `8.5` (or `8.4`, `8.3`)                  | The minimum PHP version and the `specsnl/php` builder image   |
+| `ComposerLicense`    | `MIT` (or `proprietary`)                 | The license; only MIT packages get a `LICENSE` file           |
+| `RepoName`           | `<Vendor>/<PackageName>`                 | The `source` of the rulesets in `.github/rulesets/`           |
+| `IssueTracker`       | `github` (or `linear`)                   | The PR title scope: `#123` or `<IssuePrefix>-123`             |
+| `IssuePrefix`        | `ACME`                                   | The Linear team key, when `IssueTracker` is `linear`          |
+
+With the default `laravel-acme` the package is `specsnl/laravel-acme` with the namespace `Specsnl\Acme`, the service
+provider `AcmeServiceProvider` and the config file `config/acme.php`.
+
+The image versions are pinned once, under `computed` in `project.yml`. Dependabot keeps them up to date in the
+generated project.
 
 ## Overview task commands
 
@@ -15,15 +50,16 @@ An overview of all Task commands:
 $ task --list
 
 task: Available tasks for this project:
-* test:                   Test the boilr template
-* update:                 Update the boilr template
-* test:cleanup:           Cleanup boilr template test files
-* test:interactive:       Test the boilr template interactivly
+* cleanup:                Cleanup of almost all git gitignored files and untracked files
+* test:                   Test the specs template
+* update:                 Update the specs template
+* validate:               Validate the specs template
+* cleanup:dry-run:        Display all files that are either ignored or untracked
+* test:cleanup:           Cleanup specs template test files
+* test:interactive:       Test the specs template interactively
 ```
-## Links
 
-- VSCode [Sharing Git/GPG Credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)
-  with DevContainer
+Pass variables to `task test` after `--`, e.g. `task test -- --arg AddSnapshotLib=true`.
 
 ## License
 

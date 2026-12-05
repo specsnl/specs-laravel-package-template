@@ -1,0 +1,60 @@
+__delimiters:
+  left: "[["
+  right: "]]"
+
+Vendor: specsnl
+# The Composer package name without the vendor, e.g. laravel-acme. A laravel- prefix is left out of the class names.
+PackageName: laravel-acme
+PackageDescription: The [[ .PackageName ]] package for Laravel.
+Author: Specs
+AddAssertLib: false
+AddSnapshotLib: false
+PhpVersion:
+  - "8.5"
+  - "8.4"
+  - "8.3"
+ComposerLicense:
+  - MIT
+  - proprietary
+RepoName: "[[ .Vendor ]]/[[ .PackageName ]]"
+IssueTracker:
+  - github
+  - linear
+IssuePrefix: ACME
+
+computed:
+  ComposerName: >-
+    [[ .Vendor | toLower ]]/[[ .PackageName | toKebabCase ]]
+  # The package name without the laravel- prefix: acme
+  ShortName: >-
+    [[ .PackageName | toKebabCase | trimPrefix "laravel-" ]]
+  ClassName: >-
+    [[ .ShortName | toPascalCase ]]
+  VendorNamespace: >-
+    [[ .Vendor | toPascalCase ]]
+  Namespace: >-
+    [[ .VendorNamespace ]]\[[ .ClassName ]]
+  # The config file name and key: config/acme.php and config('acme')
+  ConfigName: >-
+    [[ .ShortName | toSnakeCase ]]
+
+  # PHP images, latest versions:
+  # - 8.5: https://github.com/specsnl/php85/releases/latest
+  # - 8.4: https://github.com/specsnl/php84/releases/latest
+  # - 8.3: https://github.com/specsnl/php83/releases/latest
+  PhpImage: >-
+    ghcr.io/specsnl/php[[ .PhpVersion | replace "." "" ]]/builder:[[ get .PhpVersion (dict
+      "8.5" "0.7.0"
+      "8.4" "1.7.0"
+      "8.3" "1.10.0"
+    ) ]]
+
+  # Latest version: https://hub.docker.com/r/davidanson/markdownlint-cli2/tags
+  MarkdownlintImage: "davidanson/markdownlint-cli2:v0.24.2"
+  # Latest version: https://www.npmjs.com/package/markdown-table-formatter
+  MarkdownTableFormatterVersion: "2.1.0"
+
+hooks:
+  post-use:
+    - git init --initial-branch=main
+    - git add .
