@@ -38,7 +38,10 @@ computed:
   ConfigName: >-
     [[ .ShortName | toSnakeCase ]]
 
-  # PHP images, latest versions: https://github.com/specsnl/php85/releases/latest (likewise php84 and php83)
+  # PHP images, latest versions:
+  # - 8.5: https://github.com/specsnl/php85/releases/latest
+  # - 8.4: https://github.com/specsnl/php84/releases/latest
+  # - 8.3: https://github.com/specsnl/php83/releases/latest
   PhpImage: >-
     ghcr.io/specsnl/php[[ .PhpVersion | replace "." "" ]]/builder:[[ get .PhpVersion (dict
       "8.5" "0.7.0"
