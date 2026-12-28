@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+  # New versions of images and packages can break a render without a change here.
+  schedule:
+    - cron: '23 4 * * 1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    name: Rendered files
+    runs-on: ubuntu-26.04
+    outputs:
+      cases: ${{ steps.cases.outputs.cases }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: List the cases
+        id: cases
+        run: echo "cases=$(jq --null-input --compact-output '[inputs | input_filename | ltrimstr("cases/") | rtrimstr(".json")]' cases/*.json)" >> "$GITHUB_OUTPUT"
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate the template
+        run: task validate
+      - name: Check the rendered files
+        run: task check:files
+
+  black-box:
+    name: Black box (${{ matrix.case }})
+    needs: [files]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.files.outputs.cases) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Render the case and run its checks
+        run: task "check:case:$CASE"
+        env:
+          CASE: ${{ matrix.case }}

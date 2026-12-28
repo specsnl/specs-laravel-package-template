@@ -54,6 +54,7 @@ An overview of all Task commands:
 $ task --list
 
 task: Available tasks for this project:
+* check:                  Run every check of the template, and those of the project rendered for every case in cases/
 * cleanup:                Cleanup of almost all git gitignored files and untracked files
 * test:                   Test the specs template
 * update:                 Update the specs template
@@ -64,6 +65,19 @@ task: Available tasks for this project:
 ```
 
 Pass variables to `task test` after `--`, e.g. `task test -- --arg AddSnapshotLib=true`.
+
+## Checks
+
+```bash
+task check                # everything below
+task validate             # validate the template
+task check:files          # render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+task check:case:default   # render one case with its hooks and run the project's own checks
+```
+
+A case is a values file in `cases/`; what it leaves out gets its default. CI runs every file in that directory, on
+each pull request and every week, so a new case only needs a new file. Pass another actionlint with
+`task check:files ACTIONLINT_IMAGE=<image>`.
 
 ## License
 

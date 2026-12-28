@@ -6,6 +6,15 @@ silent: true
 vars:
   SPECS_TEMPLATE_NAME: specs-laravel-package-template
   SPECS_TEMPLATE_TEST_NAME: '{{ .SPECS_TEMPLATE_NAME }}-test'
+  # Where the checks render the cases; each render is removed and made again.
+  RENDER_DIR: '{{ .RENDER_DIR | default "/tmp/specs-laravel-package-template-check" }}'
+  # A fork that knows $/ in uses, which rhysd/actionlint does not (rhysd/actionlint#711).
+  # Latest version: https://github.com/kjanat/actionlint/pkgs/container/actionlint
+  ACTIONLINT_IMAGE: '{{ .ACTIONLINT_IMAGE | default "ghcr.io/kjanat/actionlint:1.17.1" }}'
+  # Latest version: https://hub.docker.com/r/mikefarah/yq/tags
+  YQ_IMAGE: mikefarah/yq:4.55.1
+  CASES:
+    sh: for file in cases/*.json; do basename "$file" .json; done
 
 tasks:
 
@@ -19,6 +28,67 @@ tasks:
     desc: Validate the specs template
     cmds:
       - specs template validate . --strict
+
+  check:
+    desc: Run every check of the template, and those of the project rendered for every case in cases/
+    cmds:
+      - task: validate
+      - task: check:files
+      - for: { var: CASES }
+        task: check:case:{{ .ITEM }}
+
+  check:files:
+    desc: Render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+    cmds:
+      - for: { var: CASES }
+        task: check:files:one
+        vars:
+          CASE: '{{ .ITEM }}'
+
+  check:files:one:
+    internal: true
+    vars:
+      DIR: '{{ .RENDER_DIR }}/files/{{ .CASE }}'
+    cmds:
+      - echo "── files of {{ .CASE }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}/files"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --no-hooks --values "cases/{{ .CASE }}.json"
+      # .vscode holds JSON with comments.
+      - |
+        docker run --rm --volume "{{ .DIR }}:/work:ro" --workdir /work --entrypoint sh {{ .YQ_IMAGE }} -c '
+          find . -path ./.vscode -prune -o -type f \( -name "*.json" -o -name "*.yml" -o -name "*.yaml" -o -name "*.toml" \) -print > /tmp/files
+          status=0
+          while read -r file; do
+            case "$file" in *.json) format=json ;; *.toml) format=toml ;; *) format=yaml ;; esac
+            yq --input-format "$format" --output-format json . "$file" > /dev/null || { echo "Invalid $format: $file" >&2; status=1; }
+          done < /tmp/files
+          exit $status
+        '
+      # actionlint only finds the workflows and local actions of a git repository.
+      - git init --quiet "{{ .DIR }}"
+      - >-
+        docker run --rm
+        --volume "{{ .DIR }}:/work:ro"
+        --workdir /work
+        {{ .ACTIONLINT_IMAGE }}
+    requires:
+      vars: [CASE]
+
+  check:case:*:
+    desc: Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
+    vars:
+      CASE: '{{ index .MATCH 0 }}'
+      # Docker Compose names the containers and volumes after this directory.
+      DIR: '{{ .RENDER_DIR }}/{{ .SPECS_TEMPLATE_NAME }}-{{ .CASE }}'
+    cmds:
+      - echo "── {{ .CASE }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --values "cases/{{ .CASE }}.json"
+      - defer: cd "{{ .DIR }}" && task down
+      - cd "{{ .DIR }}" && task composer:update
+      - cd "{{ .DIR }}" && task checkall
 
   cleanup:ignored:
     desc: Remove all git ignored files
