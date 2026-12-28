@@ -7,7 +7,9 @@
 *.php diff=php
 
 # Keep the development files out of the package archive
-/.github                    export-ignore
+/.github/*                  export-ignore
+# GitHub takes the `$/` actions of the workflows from an archive of the repository.
+/.github/actions            -export-ignore
 /.taskfiles                 export-ignore
 /.vscode                    export-ignore
 /php                        export-ignore
