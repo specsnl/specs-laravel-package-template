@@ -24,7 +24,7 @@ runs:
     # A package has no composer.lock, so the cache follows composer.json
     - name: Restore Composer cache
       id: composer-cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@v6.1.0
       with:
         path: |
           ${{ steps.composer-cache-dir.outputs.dir }}
@@ -33,7 +33,7 @@ runs:
         restore-keys: ${{ runner.os }}-php-${{ inputs.php-version }}-composer-
 
     - name: Setup PHP
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@2.41.0
       with:
         php-version: ${{ inputs.php-version }}
         coverage: ${{ inputs.coverage }}
@@ -46,7 +46,7 @@ runs:
 
     - name: Save Composer cache
       if: ${{ steps.composer-cache.outputs.cache-hit != 'true' }}
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@v6.1.0
       with:
         path: |
           ${{ steps.composer-cache-dir.outputs.dir }}

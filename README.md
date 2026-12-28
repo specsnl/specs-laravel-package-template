@@ -7,6 +7,10 @@ A [Specs](https://github.com/specsnl/specs-cli) template for PHP Laravel package
 **Requirements:**
 
 - [Specs CLI](https://github.com/specsnl/specs-cli)
+- [Task](https://taskfile.dev) and [gh](https://cli.github.com), logged in, with the
+  [actions-lock](https://github.com/github/gh-actions-lock) extension (`gh extension install github/gh-actions-lock`),
+  for the post-use hook that writes `.github/workflows/actions.lock`. Without them the hook only warns; run
+  `task actions:lock` in the project later, because its CI fails without the lockfile
 
 Download the template and store it locally:
 
