@@ -11,6 +11,10 @@ vars:
   CASES:
     sh: for file in cases/*.json; do basename "$file" .json; done
 
+includes:
+  # The same task as in the generated project, here for the workflows of the template itself.
+  actions: ./template/.taskfiles/Taskfile.actions.yml
+
 tasks:
 
   update:
@@ -68,6 +72,12 @@ tasks:
 
   check:case:*:
     desc: Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
+    summary: |
+      Renders the case into {{ .RENDER_DIR }}, from this checkout. In the render it installs
+      the Composer packages, runs `task checkall` and verifies actions.lock.
+
+      The render runs its own post-use hooks, so this needs Docker, the specs CLI, and a
+      logged-in gh with the actions-lock extension.
     vars:
       CASE: '{{ index .MATCH 0 }}'
       # Docker Compose names the containers and volumes after this directory.
@@ -80,6 +90,7 @@ tasks:
       - defer: task --dir "{{ .DIR }}" down
       - task --dir "{{ .DIR }}" composer:update
       - task --dir "{{ .DIR }}" checkall
+      - task --dir "{{ .DIR }}" actions:lock -- --verify
 
   cleanup:ignored:
     desc: Remove all git ignored files

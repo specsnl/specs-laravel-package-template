@@ -59,6 +59,7 @@ task: Available tasks for this project:
 * test:                   Test the specs template
 * update:                 Update the specs template
 * validate:               Validate the specs template
+* actions:lock:           Write .github/workflows/actions.lock, the commit of every action the workflows use
 * cleanup:dry-run:        Display all files that are either ignored or untracked
 * test:cleanup:           Cleanup specs template test files
 * test:interactive:       Test the specs template interactively
@@ -78,7 +79,14 @@ task check:case:default   # render one case with its hooks and run the project's
 A case is a values file in `cases/`; what it leaves out gets its default. CI runs every file in that directory, on
 each pull request and every week, so a new case only needs a new file.
 
+In each, `task check:case:<case>` installs the Composer packages, runs `task checkall` and verifies the lockfile of the
+actions, which needs `gh` and its extension.
+
 The images of the tools for `task check:files` are in `compose.yml`, where Dependabot keeps them up to date.
+
+The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
+post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
+commit the lockfile with it: the `Actions lockfile` job fails when they don't match. Dependabot updates both.
 
 ## License
 
