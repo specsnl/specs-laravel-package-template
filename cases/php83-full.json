@@ -1,0 +1,7 @@
+{
+    "PhpVersion": "8.3",
+    "AddAssertLib": true,
+    "AddSnapshotLib": true,
+    "ComposerLicense": "proprietary",
+    "IssueTracker": "linear"
+}
