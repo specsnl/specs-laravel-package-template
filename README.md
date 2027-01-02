@@ -24,6 +24,14 @@ Or use it directly without downloading:
 specs use specsnl/specs-laravel-package-template <dir-name>
 ```
 
+Then install the dependencies and fix the code style in the new package. The order of the imports depends on the names
+you chose, so without the second command `task checkall` and the CI can fail:
+
+```bash
+task composer:install
+task composer:script:fixstyle
+```
+
 ## Variables
 
 | Variable             | Default                                  | Used for                                                      |
