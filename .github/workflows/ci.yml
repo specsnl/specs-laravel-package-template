@@ -28,10 +28,13 @@ jobs:
       - name: List the cases
         id: cases
         run: echo "cases=$(jq --null-input --compact-output '[inputs | input_filename | ltrimstr("cases/") | rtrimstr(".json")]' cases/*.json)" >> "$GITHUB_OUTPUT"
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Install Task
+        uses: go-task/setup-task@v2
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the Specs CLI
+        uses: specsnl/specs-cli@v0.0.21
       - name: Validate the template
         run: task validate
       - name: Check the rendered files
@@ -49,10 +52,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-      - name: Setup
-        uses: ./.github/actions/setup
+      - name: Install Task
+        uses: go-task/setup-task@v2
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: 3.x
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the Specs CLI
+        uses: specsnl/specs-cli@v0.0.21
       - name: Render the case and run its checks
         run: task "check:case:$CASE"
         env:
