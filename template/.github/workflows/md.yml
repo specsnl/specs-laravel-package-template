@@ -30,6 +30,8 @@ jobs:
           filters: |
             mdlint:
               - '**.md'
+              - '.markdownlint-cli2.yaml'
+              - '.github/workflows/md.yml'
 
   mdlint:
     name: Check markdown style
