@@ -76,8 +76,9 @@ task check:case:default   # render one case with its hooks and run the project's
 ```
 
 A case is a values file in `cases/`; what it leaves out gets its default. CI runs every file in that directory, on
-each pull request and every week, so a new case only needs a new file. Pass another actionlint with
-`task check:files ACTIONLINT_IMAGE=<image>`.
+each pull request and every week, so a new case only needs a new file.
+
+The images of the tools for `task check:files` are in `compose.yml`, where Dependabot keeps them up to date.
 
 ## License
 
