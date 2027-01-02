@@ -72,7 +72,8 @@ Pass variables to `task test` after `--`, e.g. `task test -- --arg AddSnapshotLi
 ```bash
 task check                # everything below
 task validate             # validate the template
-task check:files          # render every case without hooks, and check its JSON, YAML, TOML and GitHub workflows
+task check:own            # check the workflow and the README of the template itself
+task check:files          # render every case without hooks, and check its files (see below)
 task check:case:default   # render one case with its hooks and run the project's own checks
 ```
 
@@ -82,7 +83,10 @@ each pull request and every week, so a new case only needs a new file.
 In each, `task check:case:<case>` installs the Composer packages, runs `task checkall` and verifies the lockfile of the
 actions, which needs `gh` and its extension.
 
-The images of the tools for `task check:files` are in `compose.yml`, where Dependabot keeps them up to date.
+`task check:files` checks the JSON, YAML, TOML and GitHub workflows, and the links between the Markdown files.
+
+The images of the tools for `task check:own` and `task check:files` are in `compose.yml`, where Dependabot keeps them up
+to date.
 
 The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
 post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
